@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Autorizzazione Uscita Didattica - Scuola dell'Infanzia Mary Poppins</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #203A43;
+      --primary-dark: #0F2027;
+      --accent: #FF7D3B;
+      --accent-hover: #E86A28;
+      --bg: #F4F7F9;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --green: #10B981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: white;
+      padding: 32px 20px 24px;
+      text-align: center;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 10px 25px rgba(15, 32, 39, 0.15);
+    }
+
+    .badge-school {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .header p {
+      font-size: 14.5px;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: -16px auto 0;
+      padding: 0 16px;
+    }
+
+    .section-selector {
+      background: white;
+      border-radius: 20px;
+      padding: 6px;
+      display: flex;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .section-btn {
+      flex: 1;
+      padding: 10px 4px;
+      border: none;
+      background: transparent;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .section-btn.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(32, 58, 67, 0.25);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .doc-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .doc-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(255, 125, 59, 0.12);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .doc-title-group h2 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .doc-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #EEF2F6;
+      color: var(--primary);
+    }
+
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .btn-download {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 16px 20px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(255, 125, 59, 0.35);
+      transition: all 0.2s ease;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .btn-download:active {
+      transform: scale(0.98);
+      background: var(--accent-hover);
+    }
+
+    .btn-view {
+      background: white;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 13px 20px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .btn-view:active {
+      background: rgba(32, 58, 67, 0.05);
+    }
+
+    .preview-container {
+      margin-top: 20px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #E2E8F0;
+      height: 480px;
+      position: relative;
+    }
+
+    .preview-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .steps-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .steps-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary);
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .step-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-number {
+      width: 24px;
+      height: 24px;
+      background: rgba(32, 58, 67, 0.1);
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-text {
+      font-size: 13.5px;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .step-text strong {
+      color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #10B981;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="badge-school">🏛️ Scuola dell'Infanzia Mary Poppins</div>
+    <h1>Autorizzazione Uscita Didattica</h1>
+    <p>Convento dei Minimi • Modulo da compilare e restituire</p>
+  </header>
+
+  <main class="container">
+
+    <!-- Selettore Sezione -->
+    <div class="section-selector" id="sectionSelector">
+      <button class="section-btn" onclick="selectSection('farfalle')">
+        <span>🦋</span> Farfalle
+      </button>
+      <button class="section-btn" onclick="selectSection('crisalidi')">
+        <span>🌿</span> Crisalidi
+      </button>
+      <button class="section-btn" onclick="selectSection('coccinelle')">
+        <span>🐞</span> Coccinelle
+      </button>
+    </div>
+
+    <!-- Scheda Download Principale -->
+    <div class="card">
+      <div class="doc-meta">
+        <div class="doc-icon">📄</div>
+        <div class="doc-title-group">
+          <h2 id="cardTitle">Autorizzazione Convento dei Minimi</h2>
+          <span class="doc-badge" id="sectionBadge">Sezione Selezionata</span>
+        </div>
+      </div>
+
+      <div class="action-group">
+        <!-- Pulsante di download diretto universale -->
+        <button class="btn-download" id="downloadBtn" onclick="handleDownload()">
+          <span>📥</span> Scarica Modulo PDF (1 Tocco)
+        </button>
+
+        <!-- Pulsante di apertura e visualizzazione immediata -->
+        <a class="btn-view" id="viewBtn" href="#" target="_blank">
+          <span>👁️</span> Apri e Visualizza Subito
+        </a>
+      </div>
+
+      <!-- Anteprima Interattiva Integrata -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <span style="font-size: 12.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Anteprima Modulo:</span>
+        <span style="font-size: 11.5px; color: var(--text-muted);">PDF Ufficiale</span>
+      </div>
+      <div class="preview-container">
+        <iframe class="preview-iframe" id="previewIframe" src=""></iframe>
+      </div>
+    </div>
+
+    <!-- Istruzioni Semplici -->
+    <div class="steps-card">
+      <div class="steps-title">
+        <span>ℹ️</span> Come restituire il documento:
+      </div>
+      <div class="step-item">
+        <div class="step-number">1</div>
+        <div class="step-text">Premi <strong>"Scarica Modulo PDF"</strong> qui sopra per salvare il documento sul tuo telefono.</div>
+      </div>
+      <div class="step-item">
+        <div class="step-number">2</div>
+        <div class="step-text"><strong>Stampalo e firmalo</strong> (oppure compilalo direttamente dallo smartphone con l'apposita funzione modifica).</div>
+      </div>
+      <div class="step-item">
+        <div class="step-number">3</div>
+        <div class="step-text">Apri l'app <strong>EduCare</strong>, vai nella sezione <strong>Documenti</strong> e premi <strong>"Invia Documento Compilato"</strong> allegando la foto o il PDF.</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      EduCare • Sistema di Gestione Scuola dell'Infanzia
+    </div>
+
+  </main>
+
+  <div class="toast" id="toast">
+    <span>✅</span> Download avviato con successo!
+  </div>
+
+  <script>
+    const sections = {
+      farfalle: {
+        name: 'FARFALLE',
+        emoji: '🦋',
+        badge: 'Sezione FARFALLE 🦋',
+        filename: 'Autorizzazione_Convento_Minimi_FARFALLE.pdf',
+        pdfUrl: 'https://dbbipvaeoqmtqoyoxnrg.supabase.co/storage/v1/object/public/school_documents/a741f165-6088-4268-92e1-8c0654744de4/1796033003840.pdf'
+      },
+      crisalidi: {
+        name: 'CRISALIDI',
+        emoji: '🌿',
+        badge: 'Sezione CRISALIDI 🌿',
+        filename: 'Autorizzazione_Convento_Minimi_CRISALIDI.pdf',
+        pdfUrl: 'https://dbbipvaeoqmtqoyoxnrg.supabase.co/storage/v1/object/public/school_documents/a741f165-6088-4268-92e1-8c0654744de4/1796032987589.pdf'
+      },
+      coccinelle: {
+        name: 'COCCINELLE',
+        emoji: '🐞',
+        badge: 'Sezione COCCINELLE 🐞',
+        filename: 'Autorizzazione_Convento_Minimi_COCCINELLE.pdf',
+        pdfUrl: 'https://dbbipvaeoqmtqoyoxnrg.supabase.co/storage/v1/object/public/school_documents/a741f165-6088-4268-92e1-8c0654744de4/1796032968372.pdf'
+      }
+    };
+
+    let currentSectionKey = 'farfalle';
+
+    function initFromUrl() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const s = urlParams.get('sezione') || urlParams.get('s') || '';
+      const path = window.location.pathname.toLowerCase();
+
+      if (path.includes('crisalidi') || s.toLowerCase() === 'crisalidi') {
+        selectSection('crisalidi');
+      } else if (path.includes('coccinelle') || s.toLowerCase() === 'coccinelle') {
+        selectSection('coccinelle');
+      } else {
+        selectSection('farfalle');
+      }
+    }
+
+    function selectSection(key) {
+      if (!sections[key]) key = 'farfalle';
+      currentSectionKey = key;
+      const sec = sections[key];
+
+      // Update buttons
+      document.querySelectorAll('.section-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.includes(sec.name)) {
+          btn.classList.add('active');
+        }
+      });
+
+      // Update UI texts
+      document.getElementById('cardTitle').textContent = `Autorizzazione Convento dei Minimi`;
+      document.getElementById('sectionBadge').textContent = sec.badge;
+
+      // Update View button
+      const gdocsUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(sec.pdfUrl)}&embedded=true`;
+      document.getElementById('viewBtn').href = `https://docs.google.com/viewer?url=${encodeURIComponent(sec.pdfUrl)}`;
+      document.getElementById('previewIframe').src = gdocsUrl;
+    }
+
+    async function handleDownload() {
+      const sec = sections[currentSectionKey];
+      const btn = document.getElementById('downloadBtn');
+      const originalText = btn.innerHTML;
+
+      try {
+        btn.innerHTML = '<span>⏳</span> Download in corso...';
+        btn.disabled = true;
+
+        const response = await fetch(sec.pdfUrl);
+        if (!response.ok) throw new Error('Download fallito');
+
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = blobUrl;
+        a.download = sec.filename;
+        document.body.appendChild(a);
+        a.click();
+
+        setTimeout(() => {
+          window.URL.revokeObjectURL(blobUrl);
+          document.body.removeChild(a);
+        }, 100);
+
+        showToast('✅ Download avviato! Controlla i tuoi file.');
+      } catch (err) {
+        console.warn('Fallback standard download:', err);
+        // Fallback affidabile
+        window.location.href = sec.pdfUrl;
+      } finally {
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }, 1200);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3500);
+    }
+
+    // Avvio al caricamento della pagina
+    window.addEventListener('DOMContentLoaded', initFromUrl);
+  </script>
+</body>
+</html>
