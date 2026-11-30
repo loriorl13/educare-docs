@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Visualizzatore Documento Restituito - EduCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- PDF.js per rendering nativo ad altissima qualità su tutti i dispositivi -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --primary: #203A43;
+      --primary-dark: #0F2027;
+      --accent: #FF7D3B;
+      --accent-hover: #E86A28;
+      --bg: #0F172A;
+      --card-bg: #1E293B;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.1);
+      --green: #10B981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Fisso Superiore */
+    .header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .doc-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .doc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.15);
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 3px;
+    }
+
+    .doc-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .doc-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FF7D3B, #FF9966);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 125, 59, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Contenuto Principale */
+    .viewer-container {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    #loadingArea {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3.5px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Rendering Pagine PDF */
+    .pdf-pages-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .pdf-page-wrapper {
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    .pdf-page-wrapper canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    /* Rendering Immagini */
+    .image-preview-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .image-preview-container img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #059669;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      .header, .toast, .btn {
+        display: none !important;
+      }
+      body, .viewer-container {
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .pdf-page-wrapper {
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra Superiore di Controllo -->
+  <header class="header">
+    <div class="doc-info">
+      <div class="doc-badge">✓ Modulo Restituito</div>
+      <div class="doc-title" id="displayTitle">Documento Compilato</div>
+      <div class="doc-meta" id="displayMeta">Scuola dell'Infanzia Mary Poppins</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="window.print()" title="Stampa Documento">
+        🖨️ Stampa
+      </button>
+      <button class="btn btn-primary" id="downloadBtn" onclick="downloadCurrentFile()">
+        ⬇️ Scarica
+      </button>
+    </div>
+  </header>
+
+  <!-- Area Viewer -->
+  <main class="viewer-container">
+    <div id="loadingArea">
+      <div class="spinner"></div>
+      <p style="font-weight: 600; font-size: 15px; color: #fff;">Caricamento documento in corso...</p>
+      <p style="font-size: 13px; margin-top: 6px;">Ottimizzazione e rendering ad alta risoluzione...</p>
+    </div>
+
+    <!-- Contenitore PDF Multi-pagina -->
+    <div id="pdfPages" class="pdf-pages-container" style="display: none;"></div>
+
+    <!-- Contenitore Immagine -->
+    <div id="imageContainer" class="image-preview-container" style="display: none;">
+      <img id="imagePreview" alt="Modulo restituito" />
+    </div>
+
+    <!-- Errore Fallback -->
+    <div id="errorArea" style="display: none; text-align: center; padding: 40px 20px;">
+      <div style="font-size: 48px; margin-bottom: 12px;">📄</div>
+      <h3 style="font-size: 18px; margin-bottom: 8px;">Anteprima Diretta non Disponibile</h3>
+      <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">
+        Puoi comunque scaricare e visualizzare il file originale toccando il pulsante qui sotto:
+      </p>
+      <a id="fallbackDownloadBtn" class="btn btn-primary" style="padding: 12px 24px; font-size: 15px;">
+        ⬇️ Scarica File Originale
+      </a>
+    </div>
+  </main>
+
+  <div id="toast" class="toast">
+    <span>✅</span> <span id="toastMsg">Download avviato!</span>
+  </div>
+
+  <script>
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    let currentFileUrl = '';
+    let currentFileName = 'Modulo_Restituito.pdf';
+
+    function getTargetUrl() {
+      const urlParams = new URLSearchParams(window.location.search);
+      let target = urlParams.get('file') || urlParams.get('src') || urlParams.get('url');
+
+      if (!target && window.location.hash) {
+        target = window.location.hash.substring(1);
+      }
+
+      const title = urlParams.get('title') || urlParams.get('parent') || '';
+      const child = urlParams.get('child') || '';
+
+      if (title) {
+        document.getElementById('displayTitle').textContent = `Consegna - ${title}`;
+      }
+      if (child) {
+        document.getElementById('displayMeta').textContent = `Bambino: ${child}`;
+      }
+
+      return target ? decodeURIComponent(target) : '';
+    }
+
+    async function init() {
+      currentFileUrl = getTargetUrl();
+
+      if (!currentFileUrl) {
+        showError('Nessun URL specificato per il documento.');
+        return;
+      }
+
+      // Estrai nome file originale
+      try {
+        const urlParts = currentFileUrl.split('/');
+        const rawName = urlParts[urlParts.length - 1].split('?')[0];
+        if (rawName && rawName.length > 2) {
+          currentFileName = rawName;
+        }
+      } catch (_) {}
+
+      document.getElementById('fallbackDownloadBtn').href = currentFileUrl;
+
+      // Determina il tipo
+      const lower = currentFileUrl.toLowerCase();
+      if (lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png') || lower.endsWith('.webp')) {
+        renderImage(currentFileUrl);
+      } else {
+        // Default PDF
+        renderPdf(currentFileUrl);
+      }
+    }
+
+    function renderImage(url) {
+      const img = document.getElementById('imagePreview');
+      img.onload = () => {
+        document.getElementById('loadingArea').style.display = 'none';
+        document.getElementById('imageContainer').style.display = 'flex';
+      };
+      img.onerror = () => {
+        showError('Impossibile caricare l\'immagine.');
+      };
+      img.src = url;
+    }
+
+    async function renderPdf(url) {
+      try {
+        const loadingTask = pdfjsLib.getDocument({
+          url: url,
+          cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+          cMapPacked: true,
+        });
+
+        const pdf = await loadingTask.promise;
+        const totalPages = pdf.numPages;
+        const container = document.getElementById('pdfPages');
+        container.innerHTML = '';
+
+        for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const wrapper = document.createElement('div');
+          wrapper.className = 'pdf-page-wrapper';
+
+          const canvas = document.createElement('canvas');
+          const context = canvas.getContext('2d');
+
+          const containerWidth = Math.min(window.innerWidth - 32, 800);
+          const unscaledViewport = page.getViewport({ scale: 1 });
+          const scale = (containerWidth / unscaledViewport.width) * (window.devicePixelRatio || 1.5);
+          const viewport = page.getViewport({ scale: Math.max(scale, 1.8) });
+
+          canvas.height = viewport.height;
+          canvas.width = viewport.width;
+
+          wrapper.appendChild(canvas);
+
+          if (totalPages > 1) {
+            const badge = document.createElement('div');
+            badge.className = 'page-number';
+            badge.textContent = `Pagina ${pageNum} di ${totalPages}`;
+            wrapper.appendChild(badge);
+          }
+
+          container.appendChild(wrapper);
+
+          const renderContext = {
+            canvasContext: context,
+            viewport: viewport
+          };
+          await page.render(renderContext).promise;
+        }
+
+        document.getElementById('loadingArea').style.display = 'none';
+        container.style.display = 'flex';
+      } catch (err) {
+        console.warn('Errore PDF.js:', err);
+        showError('Errore durante la decodifica del PDF.');
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById('loadingArea').style.display = 'none';
+      document.getElementById('errorArea').style.display = 'block';
+    }
+
+    async function downloadCurrentFile() {
+      if (!currentFileUrl) return;
+      const btn = document.getElementById('downloadBtn');
+      const origText = btn.innerHTML;
+      btn.innerHTML = '⏳ Salvataggio...';
+      btn.disabled = true;
+
+      try {
+        const response = await fetch(currentFileUrl);
+        if (!response.ok) throw new Error('Download fallito');
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = blobUrl;
+        a.download = currentFileName;
+        document.body.appendChild(a);
+        a.click();
+
+        setTimeout(() => {
+          window.URL.revokeObjectURL(blobUrl);
+          document.body.removeChild(a);
+        }, 100);
+
+        showToast('✅ File salvato sul tuo dispositivo!');
+      } catch (err) {
+        window.location.href = currentFileUrl;
+      } finally {
+        setTimeout(() => {
+          btn.innerHTML = origText;
+          btn.disabled = false;
+        }, 1000);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3500);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
