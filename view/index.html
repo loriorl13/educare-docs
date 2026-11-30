@@ -369,8 +369,8 @@
       document.getElementById('fallbackDownloadBtn').href = currentFileUrl;
 
       // Determina il tipo
-      const lower = currentFileUrl.toLowerCase();
-      if (lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png') || lower.endsWith('.webp')) {
+      const cleanUrl = currentFileUrl.split('?')[0].toLowerCase();
+      if (cleanUrl.endsWith('.jpg') || cleanUrl.endsWith('.jpeg') || cleanUrl.endsWith('.png') || cleanUrl.endsWith('.webp')) {
         renderImage(currentFileUrl);
       } else {
         // Default PDF
